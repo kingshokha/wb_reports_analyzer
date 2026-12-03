@@ -198,7 +198,7 @@ function renderMergerFilesList() {
   if (window.lucide) lucide.createIcons();
 }
 
-function exportMergedReport() {
+async function exportMergedReport() {
   if (mergerFiles.length === 0) {
     alert("Пожалуйста, добавьте хотя бы один файл для объединения.");
     return;
@@ -223,5 +223,26 @@ function exportMergedReport() {
   XLSX.utils.book_append_sheet(newWb, newSheet, "Объединенный отчет");
 
   const filename = `Объединенный_отчет_WB_${new Date().toISOString().slice(0,10)}.xlsx`;
-  XLSX.writeFile(newWb, filename);
+  // XLSX пишет файл без сжатия, а его собственное сжатие слабое, поэтому готовый файл упаковывает JSZip. Данные не меняются
+  if (typeof JSZip === 'undefined') {
+    XLSX.writeFile(newWb, filename, { compression: true });
+    return;
+  }
+
+  try {
+    const zip = await JSZip.loadAsync(XLSX.write(newWb, { bookType: 'xlsx', type: 'array' }));
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const link = document.createElement('a');
+    link.setAttribute('href', URL.createObjectURL(blob));
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (err) {
+    showError(err);
+  }
 }
