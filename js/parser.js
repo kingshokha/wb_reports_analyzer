@@ -255,12 +255,23 @@ function processRows(rows, skipAutoDetect) {
   let sppTotalSum = 0;
   let sppValidCount = 0;
   let validDataRowCount = 0;
+  const latestSupplierSku = {};
 
   for (let i = dataStartIdx; i < rows.length; i++) {
     const row = rows[i];
     if (!row || !Array.isArray(row) || row.length < 3) continue;
 
     const dVal = parseDate(row[COL_MAP.M]);
+    const skuVal = String(row[COL_MAP.D] !== undefined && row[COL_MAP.D] !== null ? row[COL_MAP.D] : '').trim();
+    const supplierSkuVal = String(row[COL_MAP.F] !== undefined && row[COL_MAP.F] !== null ? row[COL_MAP.F] : '').trim();
+
+    // Артикул продавца могли переименовать: запоминаем самый поздний по дате операции (по всему файлу, без учета периода)
+    if (skuVal && supplierSkuVal) {
+      const time = dVal ? dVal.getTime() : 0;
+      const latest = latestSupplierSku[skuVal];
+      if (!latest || time >= latest.time) latestSupplierSku[skuVal] = { value: supplierSkuVal, time };
+    }
+
     if (filterStart && filterEnd) {
       if (dVal) {
         if (dVal < filterStart || dVal > filterEnd) {
@@ -270,8 +281,6 @@ function processRows(rows, skipAutoDetect) {
     }
 
     const categoryVal = String(row[COL_MAP.C] !== undefined && row[COL_MAP.C] !== null ? row[COL_MAP.C] : '').trim();
-    const skuVal = String(row[COL_MAP.D] !== undefined && row[COL_MAP.D] !== null ? row[COL_MAP.D] : '').trim();
-    const supplierSkuVal = String(row[COL_MAP.F] !== undefined && row[COL_MAP.F] !== null ? row[COL_MAP.F] : '').trim();
     const nameVal = String(row[COL_MAP.G] !== undefined && row[COL_MAP.G] !== null ? row[COL_MAP.G] : '').trim();
     const rawReasonK = String(row[COL_MAP.K] !== undefined && row[COL_MAP.K] !== null ? row[COL_MAP.K] : '').trim() || 'Не указано';
     const reasonVal = rawReasonK.toLowerCase();
@@ -461,9 +470,6 @@ function processRows(rows, skipAutoDetect) {
           payout: 0,
           salesTaxSum: 0
         };
-      }
-      if (supplierSkuVal && globalStats.products[skuVal].supplierSku === '—') {
-        globalStats.products[skuVal].supplierSku = supplierSkuVal;
       }
       if (categoryVal && (!globalStats.products[skuVal].category || globalStats.products[skuVal].category === '—')) {
         globalStats.products[skuVal].category = categoryVal;
@@ -718,12 +724,17 @@ function processRows(rows, skipAutoDetect) {
 
   for (const sku in globalStats.products) {
     const prod = globalStats.products[sku];
+    if (latestSupplierSku[sku]) prod.supplierSku = latestSupplierSku[sku].value;
     prod.turnover = prod.salesTurnover - prod.returnsTurnover;
     prod.payout = prod.salesPayout - prod.returnsPayout;
     const prodNetRetail = (prod.salesRetailSum || 0) - (prod.returnsRetailSum || 0);
     prod.taxSum = prodNetRetail * (taxRatePercent / 100);
     prod.salesTaxSum = (prod.salesRetailSum || 0) * (taxRatePercent / 100);
   }
+
+  globalStats.returnsList.forEach(item => {
+    if (latestSupplierSku[item.sku]) item.supplierSku = latestSupplierSku[item.sku].value;
+  });
 
   // Реклама из API: каждой выкупленной штуке - реклама недели ее заказа (по всем строкам файла)
   if (typeof computeAdCohorts === 'function') {
