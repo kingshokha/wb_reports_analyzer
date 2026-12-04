@@ -120,7 +120,7 @@ function closeProductTimelineModal() {
 }
 
 function toggleAllSkuTimelineMetrics(selectAll) {
-  const chkIds = ['chkSkuT', 'chkSkuAvgT', 'chkSkuP', 'chkSkuW', 'chkSkuAH', 'chkSkuAK', 'chkSkuSold', 'chkSkuReturned', 'chkSkuProfit', 'chkSkuAvgProfit', 'chkSkuAvgCommission', 'chkSkuAvgCommissionPct'];
+  const chkIds = ['chkSkuT', 'chkSkuAvgT', 'chkSkuP', 'chkSkuW', 'chkSkuAH', 'chkSkuAK', 'chkSkuAd', 'chkSkuSold', 'chkSkuReturned', 'chkSkuProfit', 'chkSkuAvgProfit', 'chkSkuAvgCommission', 'chkSkuAvgCommissionPct'];
   chkIds.forEach(id => {
     const chk = document.getElementById(id);
     if (chk) chk.checked = selectAll;
@@ -305,6 +305,7 @@ function updateSkuTimelineChart() {
   const showW = document.getElementById('chkSkuW')?.checked || false;
   const showAH = document.getElementById('chkSkuAH')?.checked || false;
   const showAK = document.getElementById('chkSkuAK')?.checked || false;
+  const showAd = document.getElementById('chkSkuAd')?.checked || false;
   const showSold = document.getElementById('chkSkuSold')?.checked || false;
   const showReturned = document.getElementById('chkSkuReturned')?.checked || false;
   const showProfit = document.getElementById('chkSkuProfit')?.checked || false;
@@ -332,6 +333,7 @@ function updateSkuTimelineChart() {
       if (showW && Math.abs(v.sppPercent) > 0) hasActiveMetric = true;
       if (showAH && Math.abs(v.payableAH) > 0) hasActiveMetric = true;
       if (showAK && Math.abs(v.logisticsAK) > 0) hasActiveMetric = true;
+      if (showAd && v.adSpend > 0) hasActiveMetric = true;
       if (showSold && v.soldQty > 0) hasActiveMetric = true;
       if (showReturned && v.returnedQty > 0) hasActiveMetric = true;
 
@@ -376,6 +378,7 @@ function updateSkuTimelineChart() {
   const dataW = [];          // W: СПП % (Right Y1)
   const dataAH = [];         // AH: К перечислению ₽ (Left Y)
   const dataAK = [];         // AK: Логистика ₽ (Right Y1)
+  const dataAd = [];         // Реклама API ₽ (Right Y1)
   const dataSold = [];       // Продажи шт (Right Y1)
   const dataReturned = [];   // Возвраты шт (Right Y1)
   const dataProfit = [];     // Чистая прибыль ₽ (Left Y)
@@ -400,6 +403,7 @@ function updateSkuTimelineChart() {
 
     dataAH.push(v.payableAH);
     dataAK.push(v.logisticsAK);
+    dataAd.push(Math.round(v.adSpend * 100) / 100);
     dataSold.push(v.soldQty);
     dataReturned.push(v.returnedQty);
 
@@ -499,6 +503,22 @@ function updateSkuTimelineChart() {
       data: dataAK,
       borderColor: '#dc2626', // rose-600
       backgroundColor: '#dc2626',
+      yAxisID: 'y1',
+      tension: 0.25,
+      borderWidth: 2,
+      borderDash: [],
+      pointStyle: 'circle',
+      pointRadius: 4,
+      pointHoverRadius: 6
+    });
+  }
+
+  if (showAd) {
+    datasets.push({
+      label: 'Реклама API (₽)',
+      data: dataAd,
+      borderColor: '#0891b2', // cyan-600
+      backgroundColor: '#0891b2',
       yAxisID: 'y1',
       tension: 0.25,
       borderWidth: 2,

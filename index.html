@@ -92,7 +92,7 @@
     </button>
     <div class="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-xs text-xs select-none">
       <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-      <span class="font-bold text-purple-700">v1.19.1</span>
+      <span class="font-bold text-purple-700">v1.20.1</span>
       <span class="text-slate-300">|</span>
       <span class="font-medium text-slate-500">04.12.2026</span>
     </div>
@@ -1581,16 +1581,6 @@
     </div>
   </div>
 
-  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400 flex flex-col sm:flex-row justify-between items-center gap-4">
-      <p>© 2026 WB Finance Analytics. Вся обработка выполняется локально на вашем компьютере. Данные не передаются на сервер.</p>
-      <div class="flex gap-4">
-        <a href="#" class="hover:text-purple-600">Руководство по отчетам</a>
-        <a href="#" class="hover:text-purple-600">Поддержка API WB</a>
-      </div>
-    </div>
-  </footer>
-
   <script src="js/core.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/tab_overview.js"></script>
@@ -1674,6 +1664,11 @@
             <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-rose-300 transition-colors shrink-0 whitespace-nowrap shadow-2xs">
               <input type="checkbox" id="chkSkuAK" onchange="updateSkuTimelineChart()" class="rounded text-rose-600 focus:ring-rose-500 w-3.5 h-3.5" />
               <span class="text-[11px] font-semibold text-rose-900 whitespace-nowrap">Логистика (AK)</span>
+            </label>
+
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-cyan-300 transition-colors shrink-0 whitespace-nowrap shadow-2xs" title="Реклама из API WB, отнесенная на выкупы этого дня">
+              <input type="checkbox" id="chkSkuAd" onchange="updateSkuTimelineChart()" class="rounded text-cyan-600 focus:ring-cyan-500 w-3.5 h-3.5" />
+              <span class="text-[11px] font-semibold text-cyan-900 whitespace-nowrap">Реклама API</span>
             </label>
 
             <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-indigo-300 transition-colors shrink-0 whitespace-nowrap shadow-2xs">
