@@ -254,6 +254,7 @@ function initEvents() {
 
 window.onload = function() {
   loadSkuCogsFromStorage();
+  syncSkuColumnCheckboxes();
   initEvents();
   if (typeof initResizableTables === 'function') initResizableTables();
   if (window.lucide) lucide.createIcons();

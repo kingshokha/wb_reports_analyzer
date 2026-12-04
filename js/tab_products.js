@@ -74,6 +74,35 @@ let skuTableColumns = {
   payout: true
 };
 
+const LOCAL_STORAGE_SKU_COLUMNS_KEY = 'wb_analytics_sku_columns';
+
+try {
+  const savedColumns = JSON.parse(localStorage.getItem(LOCAL_STORAGE_SKU_COLUMNS_KEY)) || {};
+  for (const col in skuTableColumns) {
+    if (typeof savedColumns[col] === 'boolean') skuTableColumns[col] = savedColumns[col];
+  }
+} catch (e) {
+  console.error("Ошибка чтения выбора столбцов из localStorage:", e);
+}
+
+function saveSkuColumns() {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_SKU_COLUMNS_KEY, JSON.stringify(skuTableColumns));
+  } catch (e) {
+    console.error("Ошибка сохранения выбора столбцов в localStorage:", e);
+  }
+}
+
+// Галочки в окне «Настройка столбцов» по текущему выбору
+function syncSkuColumnCheckboxes() {
+  for (const col in skuTableColumns) {
+    const chk = document.getElementById(`col_chk_${col}`);
+    if (chk) chk.checked = skuTableColumns[col];
+  }
+  const chkAll = document.getElementById('col_chk_all');
+  if (chkAll) chkAll.checked = Object.values(skuTableColumns).every(Boolean);
+}
+
 let activeCategories = new Set();
 let availableCategories = [];
 
@@ -367,9 +396,9 @@ function toggleColumnFilterDropdown(e) {
 function toggleAllSkuColumns(selectAll) {
   for (const col in skuTableColumns) {
     skuTableColumns[col] = selectAll;
-    const chk = document.getElementById(`col_chk_${col}`);
-    if (chk) chk.checked = selectAll;
   }
+  syncSkuColumnCheckboxes();
+  saveSkuColumns();
   renderProductTableHeaders();
   renderProductTable();
 }
@@ -377,13 +406,8 @@ function toggleAllSkuColumns(selectAll) {
 function toggleSkuColumn(colName) {
   if (skuTableColumns.hasOwnProperty(colName)) {
     skuTableColumns[colName] = !skuTableColumns[colName];
-    
-    const allChecked = Object.values(skuTableColumns).every(Boolean);
-    const chkAll = document.getElementById('col_chk_all');
-    if (chkAll) chkAll.checked = allChecked;
-
-    const colChk = document.getElementById(`col_chk_${colName}`);
-    if (colChk) colChk.checked = skuTableColumns[colName];
+    syncSkuColumnCheckboxes();
+    saveSkuColumns();
 
     renderProductTableHeaders();
     renderProductTable();

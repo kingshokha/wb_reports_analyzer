@@ -223,6 +223,15 @@ function processRows(rows, skipAutoDetect) {
       filterStart = new Date(startCand.getFullYear(), startCand.getMonth(), startCand.getDate(), 0, 0, 0, 0);
       if (fromInput) fromInput.value = toLocalInputDate(filterStart);
       if (toInput) toInput.value = toLocalInputDate(filterEnd);
+    } else if (preset === 'last6m') {
+      filterEnd = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth(), maxFileDate.getDate(), 23, 59, 59, 999);
+      // В месяце начала может не быть такого числа (31 августа - 28 февраля)
+      const monthDays = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth() - 5, 0).getDate();
+      const startCand = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth() - 6, Math.min(maxFileDate.getDate(), monthDays) + 1);
+      const fileStart = new Date(minFileDate.getFullYear(), minFileDate.getMonth(), minFileDate.getDate());
+      filterStart = startCand > fileStart ? startCand : fileStart;
+      if (fromInput) fromInput.value = toLocalInputDate(filterStart);
+      if (toInput) toInput.value = toLocalInputDate(filterEnd);
     } else if (preset === 'custom' && fromInput && toInput && fromInput.value && toInput.value) {
       const pStart = parseDate(fromInput.value);
       const pEnd = parseDate(toInput.value);
