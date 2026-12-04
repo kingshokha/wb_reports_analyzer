@@ -12,7 +12,7 @@ function initEvents() {
   const productSearch = document.getElementById('productSearch');
   const cogsSearch = document.getElementById('cogsSearch');
   const selectPeriodPreset = document.getElementById('selectPeriodPreset');
-  const btnApplyPeriod = document.getElementById('btnApplyPeriod');
+  const inputDateTo = document.getElementById('inputDateTo');
 
   if (dropzone) {
     dropzone.addEventListener('click', () => fileInput && fileInput.click());
@@ -154,20 +154,18 @@ function initEvents() {
 
   if (selectPeriodPreset) {
     selectPeriodPreset.addEventListener('change', () => {
-      const customInputs = document.getElementById('customDateInputs');
       if (selectPeriodPreset.value === 'custom') {
-        customInputs.classList.remove('hidden');
-      } else {
-        customInputs.classList.add('hidden');
-        if (lastLoadedRows) {
-          processRows(lastLoadedRows, true);
-        }
+        document.querySelector('#periodDateRange .drp-trigger')?.click();
+      } else if (lastLoadedRows) {
+        processRows(lastLoadedRows, true);
       }
     });
   }
 
-  if (btnApplyPeriod) {
-    btnApplyPeriod.addEventListener('click', () => {
+  // Календарь меняет оба поля и шлет change на каждом, последним - на дате конца
+  if (inputDateTo) {
+    inputDateTo.addEventListener('change', () => {
+      if (selectPeriodPreset) selectPeriodPreset.value = 'custom';
       if (lastLoadedRows) {
         processRows(lastLoadedRows, true);
       }

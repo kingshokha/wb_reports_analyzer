@@ -186,9 +186,24 @@ function processRows(rows, skipAutoDetect) {
   let filterEnd = null;
 
   if (minFileDate && maxFileDate) {
-    const preset = document.getElementById('selectPeriodPreset')?.value || 'all';
+    const presetSelect = document.getElementById('selectPeriodPreset');
     const fromInput = document.getElementById('inputDateFrom');
     const toInput = document.getElementById('inputDateTo');
+    const minKey = toLocalInputDate(minFileDate);
+    const maxKey = toLocalInputDate(maxFileDate);
+
+    // В календаре доступны только дни отчета
+    [fromInput, toInput].forEach(input => {
+      if (!input) return;
+      input.min = minKey;
+      input.max = maxKey;
+    });
+
+    // Свой период остался от другого отчета и с датами нового не пересекается - показываем весь отчет
+    if (presetSelect?.value === 'custom' && fromInput && toInput && (fromInput.value > maxKey || toInput.value < minKey)) {
+      presetSelect.value = 'all';
+    }
+    const preset = presetSelect?.value || 'all';
 
     if (preset === 'all') {
       filterStart = new Date(minFileDate.getFullYear(), minFileDate.getMonth(), minFileDate.getDate(), 0, 0, 0, 0);
