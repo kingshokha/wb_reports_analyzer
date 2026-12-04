@@ -92,7 +92,7 @@
     </button>
     <div class="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-xs text-xs select-none">
       <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-      <span class="font-bold text-purple-700">v1.19.0</span>
+      <span class="font-bold text-purple-700">v1.19.1</span>
       <span class="text-slate-300">|</span>
       <span class="font-medium text-slate-500">04.12.2026</span>
     </div>
@@ -233,8 +233,9 @@
               <option value="all">Весь период отчета</option>
               <option value="last30">Последние 30 дней</option>
               <option value="prev30">Предыдущие 30 дней</option>
-              <option value="last6m">Последние 6 месяцев</option>
               <option value="custom">Свой период</option>
+              <!-- Последние месяцы отчета: updatePeriodMonthOptions в js/parser.js -->
+              <optgroup id="periodMonthOptions" label="По месяцам"></optgroup>
             </select>
             <!-- Календарь периода: js/date_range.js -->
             <div id="periodDateRange" data-date-range class="flex items-center px-3 border border-slate-200 hover:border-purple-300 rounded-xl bg-white transition-colors">

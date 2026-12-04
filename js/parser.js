@@ -134,6 +134,24 @@ function handleFile(file) {
   }
 }
 
+// Последние 6 месяцев отчета отдельными пунктами в списке периодов ('2026-11' - «Ноябрь 2026»)
+function updatePeriodMonthOptions(fileMonths) {
+  const select = document.getElementById('selectPeriodPreset');
+  const group = document.getElementById('periodMonthOptions');
+  if (!select || !group) return;
+
+  const selected = select.value;
+  group.innerHTML = [...fileMonths].sort().reverse().slice(0, 6).map(key => {
+    const [year, month] = key.split('-').map(Number);
+    const name = new Date(year, month - 1, 1).toLocaleDateString('ru-RU', { month: 'long' });
+    return `<option value="month:${key}">${name[0].toUpperCase()}${name.slice(1)} ${year}</option>`;
+  }).join('');
+
+  // Выбранного месяца нет в новом отчете - показываем весь отчет
+  select.value = selected;
+  if (select.value !== selected) select.value = 'all';
+}
+
 function processRows(rows, skipAutoDetect) {
   if (!rows || rows.length === 0) {
     showError(new Error("Файл не содержит строк данных."));
@@ -168,6 +186,7 @@ function processRows(rows, skipAutoDetect) {
   
   let localMinDate = null;
   let localMaxDate = null;
+  const fileMonths = new Set();
 
   for (let i = dataStartIdx; i < rows.length; i++) {
     const row = rows[i];
@@ -176,6 +195,7 @@ function processRows(rows, skipAutoDetect) {
     if (dVal) {
       if (!localMinDate || dVal < localMinDate) localMinDate = dVal;
       if (!localMaxDate || dVal > localMaxDate) localMaxDate = dVal;
+      fileMonths.add(toLocalInputDate(dVal).slice(0, 7));
     }
   }
 
@@ -191,6 +211,8 @@ function processRows(rows, skipAutoDetect) {
     const toInput = document.getElementById('inputDateTo');
     const minKey = toLocalInputDate(minFileDate);
     const maxKey = toLocalInputDate(maxFileDate);
+
+    updatePeriodMonthOptions(fileMonths);
 
     // В календаре доступны только дни отчета
     [fromInput, toInput].forEach(input => {
@@ -223,15 +245,14 @@ function processRows(rows, skipAutoDetect) {
       filterStart = new Date(startCand.getFullYear(), startCand.getMonth(), startCand.getDate(), 0, 0, 0, 0);
       if (fromInput) fromInput.value = toLocalInputDate(filterStart);
       if (toInput) toInput.value = toLocalInputDate(filterEnd);
-    } else if (preset === 'last6m') {
-      filterEnd = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth(), maxFileDate.getDate(), 23, 59, 59, 999);
-      // В месяце начала может не быть такого числа (31 августа - 28 февраля)
-      const monthDays = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth() - 5, 0).getDate();
-      const startCand = new Date(maxFileDate.getFullYear(), maxFileDate.getMonth() - 6, Math.min(maxFileDate.getDate(), monthDays) + 1);
-      const fileStart = new Date(minFileDate.getFullYear(), minFileDate.getMonth(), minFileDate.getDate());
-      filterStart = startCand > fileStart ? startCand : fileStart;
-      if (fromInput) fromInput.value = toLocalInputDate(filterStart);
-      if (toInput) toInput.value = toLocalInputDate(filterEnd);
+    } else if (preset.startsWith('month:')) {
+      const [year, month] = preset.slice(6).split('-').map(Number);
+      const monthStart = new Date(year, month - 1, 1);
+      const monthEnd = new Date(year, month, 0, 23, 59, 59, 999);
+      filterStart = monthStart;
+      filterEnd = monthEnd;
+      if (fromInput) fromInput.value = toLocalInputDate(monthStart < minFileDate ? minFileDate : monthStart);
+      if (toInput) toInput.value = toLocalInputDate(monthEnd > maxFileDate ? maxFileDate : monthEnd);
     } else if (preset === 'custom' && fromInput && toInput && fromInput.value && toInput.value) {
       const pStart = parseDate(fromInput.value);
       const pEnd = parseDate(toInput.value);
